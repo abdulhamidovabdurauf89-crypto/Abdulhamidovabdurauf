@@ -61,7 +61,7 @@ adminRouter.get(
     const enrollments_by_course = all<{ id: number; title: string; c: number }>(
       `SELECT c.id, c.title, COUNT(e.id) AS c
          FROM courses c LEFT JOIN enrollments e ON e.course_id = c.id
-        GROUP BY c.id ORDER BY c.c DESC, c.id`,
+        GROUP BY c.id ORDER BY COUNT(e.id) DESC, c.id`,
     );
 
     const inquiries_recent = all(

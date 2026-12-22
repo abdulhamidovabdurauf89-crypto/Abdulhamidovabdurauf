@@ -8,6 +8,7 @@ const DATA_DIR = process.env.DATA_DIR || path.join(process.cwd(), 'data');
 const DB_FILE = path.join(DATA_DIR, 'ediverse.sqlite');
 
 let db: Database;
+let txDepth = 0;
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
@@ -184,19 +185,26 @@ export function run(sql: string, params: unknown[] = []): { changes: number; las
     const res = db.exec('SELECT last_insert_rowid() AS id');
     lastId = Number(res[0]?.values?.[0]?.[0] ?? 0);
   }
-  persist();
+  // sql.js cannot export while a transaction is open; the enclosing tx() persists after COMMIT.
+  if (txDepth === 0) persist();
   return { changes, lastId };
 }
 
 export function tx<T>(fn: () => T): T {
-  db.run('BEGIN');
+  const outer = txDepth === 0;
+  if (outer) db.run('BEGIN');
+  txDepth++;
   try {
     const out = fn();
-    db.run('COMMIT');
-    persist();
+    txDepth--;
+    if (outer) {
+      db.run('COMMIT');
+      persist();
+    }
     return out;
   } catch (err) {
-    db.run('ROLLBACK');
+    txDepth--;
+    if (outer) db.run('ROLLBACK');
     throw err;
   }
 }
