@@ -57,7 +57,7 @@ export function TestsSection({ tests }: { tests: TestSummary[] }) {
           </div>
           <a href="/kirish?mode=register">
             <Button>
-              Royxatdan o‘tish
+              Ro‘yxatdan o‘tish
               <Icon name="arrowRight" className="h-4 w-4" />
             </Button>
           </a>
@@ -67,6 +67,3 @@ export function TestsSection({ tests }: { tests: TestSummary[] }) {
   );
 }
 
-export function ContactPlaceholder() {
-  return null;
-}
