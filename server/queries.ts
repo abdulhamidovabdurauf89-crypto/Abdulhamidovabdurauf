@@ -111,7 +111,8 @@ export interface TestSummary {
 
 export function listTests(opts: { onlyActive?: boolean; withInactive?: boolean } = {}): TestSummary[] {
   const where = opts.onlyActive ? 'WHERE t.is_active = 1' : '';
-  return all<TestSummary & { is_active: number }>(
+  type Row = Omit<TestSummary, 'is_active'> & { is_active: number };
+  return all<Row>(
     `SELECT t.id, t.title, t.category, t.description, t.course_id, t.is_active,
             c.title AS course_title,
             (SELECT COUNT(*) FROM questions q WHERE q.test_id = t.id) AS question_count
